@@ -1,86 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "produtos.h"
+#include "produto.h"
+#include "colecao.h"
 
-struct Lista{
-    int qtd;
-    Produto *dados [100];
-};
+#include "colecao.h"
+#include "produto.h"
 
-Lista* cria_lista(){ 
-    Lista *li;
-    li = malloc(sizeof(Lista));
-    if (li != NULL)
-        li->qtd = 0;
-    return li;
-
-}
-
-void libera_lista(Lista *li){
-   if (li == NULL)
-        return;
-
-    for (int i = 0; i < li->qtd; i++)
-        free(li->dados[i]);
-
-    free(li);
-}
-
-int insere_lista(Lista *li, Produto *p){
-    if (li == NULL)
-        return 0;
-
-    if (li->qtd == 100)
-        return 0;
-    
-    li->dados[li->qtd] = p;
-    li->qtd++;
-    return 1;
-}
-int busca_lista_cod(Lista *li, int cod, Produto **p){
-    if (li == NULL)
-        return 0;
-
-    int i = 0;
-    while(i < li->qtd && li->dados[i]->codigo != cod)
-        i++;
-    if (i == li->qtd)
-    return 0;
-
-    *p = li->dados[i];
-    return 1;
-}
-
-int busca_lista_pos (Lista *li, int pos, Produto **p){
-     if (li == NULL || pos <= 0 || pos > li->qtd)
-        return 0;
-
-    *p = li->dados[pos-1];
-    return 1;
-}
-
-
-
-int remove_lista(Lista *li, int cod, Produto **p){
-    if (li == NULL)
-        return 0;
-
-    if (li->qtd == 0)
-        return 0;
-
-    int i = 0;
-
-    while(i < li->qtd && li->dados[i]->codigo != cod)
-        i++;
-    if (i == li->qtd)
-        return 0;
-    
-    *p = li->dados[i];
-  
-    li->dados[i] =  li->dados[li->qtd - 1];
-    li->qtd--;
-    return 1;
-}
 
 void exibe_lista(Lista *li){
         if (li == NULL)
@@ -89,12 +14,51 @@ void exibe_lista(Lista *li){
     if (li->qtd == 0)
         return;
     
+       
     
     for(int i=0; i < li->qtd; i++){
+       Produto *p = li->dados[i];
        printf("====PRODUTO %d====\n", i+1);
-       printf("Nome: %s\n", li->dados[i]->nome);
-       printf("Codigo: %d\n", li->dados[i]->codigo);
-       printf("Estoque: %d\n", li->dados[i]->estoque);
+       printf("Nome: %s\n", p->nome);
+       printf("Codigo: %d\n", p->codigo);
+       printf("Estoque: %d\n", p->estoque);
     }
+
+    
    
 }
+
+void libera_produto(Produto *p) {
+    free(p);
+    
+}
+
+int remove_produto(Lista *li, int codigo) {
+    void *removido = NULL;
+
+    if (remove_lista(li, &codigo, compara_produto_codigo, &removido)) {
+        Produto *p = removido;
+        libera_produto(p);
+        return 1;
+    }
+
+    return 0;
+}
+
+int compara_codigo(const void *a, const void *b) {
+    const Produto *p1 = a;
+    const Produto *p2 = b;
+
+    return (p1->codigo > p2->codigo)
+         - (p1->codigo < p2->codigo);
+}
+
+
+int compara_produto_codigo(const void *a, const void *b) {
+    const Produto *p1 = a;
+    const int *p2 = b;
+
+    return (p1->codigo > *p2)
+         - (p1->codigo < *p2);
+}
+
