@@ -20,7 +20,7 @@ void libera_lista(Lista **li){
 
 
 
-    free(li);
+    free(*li);
     *li = NULL;
 }
 
@@ -65,11 +65,10 @@ int busca_lista_pos (Lista *li, int pos, void **dado){
 
 int remove_lista(Lista *li,const void *chave, Comparador compara, void **dado)
 {
-    if (li == NULL)
-        return 0;
 
-    if (li->qtd == 0)
-        return 0;
+    if (li == NULL || chave == NULL ||
+    compara == NULL || dado == NULL)
+         return 0;
 
     int i = 0;
     
